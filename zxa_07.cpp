@@ -4,6 +4,7 @@
 #define u16 uint16_t
 #define u32 uint32_t
 #define u8 uint8_t
+
 u16 zxa07_buf[zxa07_nrs][8], zxa07_save_index;
 u32 Lzxa07_VAL0, Lzxa07_VAL1, Lzxa07_VAL2, Lzxa07_VAL3, Lzxa07_VAL4, Lzxa07_VAL5, Lzxa07_VAL6, Lzxa07_VAL7, zxa07_sum[8];
 u32 *ZXA07_VAL0 = &Lzxa07_VAL0, *ZXA07_VAL1 = &Lzxa07_VAL1, *ZXA07_VAL2 = &Lzxa07_VAL2, *ZXA07_VAL3 = &Lzxa07_VAL3, *ZXA07_VAL4 = &Lzxa07_VAL4, *ZXA07_VAL5 = &Lzxa07_VAL5, *ZXA07_VAL6 = &Lzxa07_VAL6, *ZXA07_VAL7 = &Lzxa07_VAL7;
