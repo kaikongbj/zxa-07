@@ -11,6 +11,9 @@ public:
     int zxa07_reciver();
     u32 period;
     int status;
+
+private:
+    u8 rx[32];
 };
 extern u32 zxa_val[8], zxa07_sum[8];
 

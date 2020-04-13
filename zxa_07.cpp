@@ -1,5 +1,6 @@
 #include "zxa_07.h"
-#include<STM32FreeRTOS.h>
+#include"core_debug.h"
+#include <STM32FreeRTOS.h>
 #include <stdio.h>
 #define u16 uint16_t
 #define u32 uint32_t
@@ -86,22 +87,22 @@ int zxa_07::zxa07_reciver()
     int len = read_head(2, buf, 120000);
     if (len <= 0)
     {
-        printf("no data\n");
+        core_debug("no data\n");
         *ZXA07_ERROR = 100;
         return -1;
     }
     len = read_context(23, 0, 500);
     if (len != 23)
     {
-        printf("data len %d\n", len);
+        core_debug("data len %d\n", len);
         *ZXA07_ERROR = 101;
         return -2;
     }
     buf[0] = calc_xor(rx_buf.buf, 25);
-    len = read_cmp_context(1, buf, 5);
+    len = read_cmp_context(1, buf, 20);
     if (len <= 0)
     {
-        printf("checsum 1 error\n");
+        core_debug("checsum 1 error:%d\n",len);
         *ZXA07_ERROR = 102;
         return -1;
     }
@@ -110,7 +111,7 @@ int zxa_07::zxa07_reciver()
     len = read_cmp_context(1, buf, 5);
     if (len <= 0)
     {
-        printf("checsum 2 error\n");
+        core_debug("checsum 2 error\n");
         *ZXA07_ERROR = 103;
         return -1;
     }
@@ -134,6 +135,7 @@ void zxa_07::zxa07_init(HardwareSerial *pname)
 {
     int len, i;
     zxa07_inited = 0;
+    buf_data_init(&rx_buf, rx, 32);
     for (len = 0; len < 8; len++)
     {
         zxa07_sum[len] = 0;
@@ -151,7 +153,7 @@ void zxa_07::zxa07_init(HardwareSerial *pname)
     rt_thread_t thread = rt_thread_create("zxa07", zxa07_thread, &zxa07, 2048, PRIO_THREAD_DEVICE, RT_TICK_PER_SECOND);
     rt_thread_startup(thread);
 #else
-    osThreadDef(zxa07, zxa07_thread, osPriorityNormal, 0, 128);
+    osThreadDef(zxa07, zxa07_thread, osPriorityNormal, 0, 256);
     osThreadCreate(osThread(zxa07), 0);
 #endif
 }
