@@ -12,12 +12,12 @@ u32 *ZXA07_VAL0 = &Lzxa07_VAL0, *ZXA07_VAL1 = &Lzxa07_VAL1, *ZXA07_VAL2 = &Lzxa0
 u32 dzxa07_VAL0, dzxa07_VAL1, dzxa07_VAL2, dzxa07_VAL3, dzxa07_VAL4, dzxa07_VAL5, dzxa07_VAL6, dzxa07_VAL7, zxa_val[8];
 u32 *ZXA07_V0 = &dzxa07_VAL0, *ZXA07_V1 = &dzxa07_VAL1, *ZXA07_V2 = &dzxa07_VAL2, *ZXA07_V3 = &dzxa07_VAL3, *ZXA07_V4 = &dzxa07_VAL4, *ZXA07_V5 = &dzxa07_VAL5, *ZXA07_V6 = &dzxa07_VAL6, *ZXA07_V7 = &dzxa07_VAL7;
 
-u8 zxa07_inited, cmdindex, zxa07_cnt;
-u16 Lzxa07_cnt, Lzxa07_error;
-u16 *ZXA07_CNT = &Lzxa07_cnt, *ZXA07_ERROR = &Lzxa07_error;
+u8 zxa07_inited, cmdindex;
+u16 period;
+
 u32 zxa07_lasttick = 0;
 extern zxa_07 device;
-int zxa_07::zxa07_set_cnt()
+int zxa_07::zxa07_set_cnt(int cnt)
 {
     u8 buf[12];
     buf[0] = 0xaa;
@@ -27,7 +27,7 @@ int zxa_07::zxa07_set_cnt()
     buf[4] = 0;
     buf[5] = 0;
     buf[6] = 0;
-    buf[7] = zxa07_cnt;
+    buf[7] = cnt;
     buf[8] = 0;
     buf[9] = 0;
     buf[10] = calc_xor(buf, 10);
@@ -56,25 +56,21 @@ void zxa07_retrieve()
     *ZXA07_VAL7 = zxa07_sum[7];
 }
 
-void zxa07_publish()
-{
-#if 0
-    if ((rt_tick_get() - zxa07_lasttick) < 5000)
-        return;
-    if (*ZXA07_CNT != zxa07_cnt)
-    {
-        zxa07_set_cnt();
-        zxa07_lasttick = rt_tick_get();
-    }
-    cmdindex++;
-#endif
-}
 
 extern "C" void zxa07_thread(const void *arg)
 {
+    zxa_07 *dev=(zxa_07 *)arg;
+    dev->threadloop();
+}
+void zxa_07::threadloop()
+{
     while (1)
     {
-        device.zxa07_reciver();
+        if(zxa07_reciver()<1)errCount++;
+        else{
+            errCount=0;
+            count++;
+        }
     }
 }
 
@@ -88,14 +84,14 @@ int zxa_07::zxa07_reciver()
     if (len <= 0)
     {
         core_debug("no data\n");
-        *ZXA07_ERROR = 100;
+        status = 100;
         return -1;
     }
     len = read_context(23, 0, 500);
     if (len != 23)
     {
         core_debug("data len %d\n", len);
-        *ZXA07_ERROR = 101;
+        status = 101;
         return -2;
     }
     buf[0] = calc_xor(rx_buf.buf, 25);
@@ -103,7 +99,7 @@ int zxa_07::zxa07_reciver()
     if (len <= 0)
     {
         core_debug("checsum 1 error:%d\n",len);
-        *ZXA07_ERROR = 102;
+        status = 102;
         return -1;
     }
     buf[1] = calc_checsum(rx_buf.buf, 26);
@@ -112,7 +108,7 @@ int zxa_07::zxa07_reciver()
     if (len <= 0)
     {
         core_debug("checsum 2 error\n");
-        *ZXA07_ERROR = 103;
+        status = 103;
         return -1;
     }
     for (len = 0; len < 8; len++)
@@ -124,9 +120,9 @@ int zxa_07::zxa07_reciver()
         zxa07_sum[len] += zxa07_buf[zxa07_save_index][len];
     }
     zxa07_save_index++;
-    if (zxa07_save_index >= Lzxa07_cnt)
+    if (zxa07_save_index >= period)
         zxa07_save_index = 0;
-    *ZXA07_ERROR = 0;
+    status = 0;
 
     return 0;
 }
@@ -139,10 +135,10 @@ void zxa_07::zxa07_init(HardwareSerial *pname)
     for (len = 0; len < 8; len++)
     {
         zxa07_sum[len] = 0;
-        for (i = 0; i < Lzxa07_cnt; i++)
+        for (i = 0; i < period; i++)
             zxa07_buf[i][len] = 0;
     }
-    *ZXA07_CNT = 100;
+
 #ifdef TESTCASE
     zxa07.port = comm_port_win(portname);
 #else
@@ -154,7 +150,7 @@ void zxa_07::zxa07_init(HardwareSerial *pname)
     rt_thread_startup(thread);
 #else
     osThreadDef(zxa07, zxa07_thread, osPriorityNormal, 0, 256);
-    osThreadCreate(osThread(zxa07), 0);
+    osThreadCreate(osThread(zxa07), &device);
 #endif
 }
 
