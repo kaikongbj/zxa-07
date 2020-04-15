@@ -17,4 +17,4 @@ private:
 };
 extern u32 zxa_val[8], zxa07_sum[8];
 
-#define zxa07_nrs 100
+#define zxa07_nrs 600
