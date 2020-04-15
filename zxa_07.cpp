@@ -1,5 +1,5 @@
 #include "zxa_07.h"
-#include"core_debug.h"
+#include "core_debug.h"
 #include <STM32FreeRTOS.h>
 #include <stdio.h>
 #define u16 uint16_t
@@ -12,13 +12,11 @@ u32 *ZXA07_VAL0 = &Lzxa07_VAL0, *ZXA07_VAL1 = &Lzxa07_VAL1, *ZXA07_VAL2 = &Lzxa0
 u32 dzxa07_VAL0, dzxa07_VAL1, dzxa07_VAL2, dzxa07_VAL3, dzxa07_VAL4, dzxa07_VAL5, dzxa07_VAL6, dzxa07_VAL7, zxa_val[8];
 u32 *ZXA07_V0 = &dzxa07_VAL0, *ZXA07_V1 = &dzxa07_VAL1, *ZXA07_V2 = &dzxa07_VAL2, *ZXA07_V3 = &dzxa07_VAL3, *ZXA07_V4 = &dzxa07_VAL4, *ZXA07_V5 = &dzxa07_VAL5, *ZXA07_V6 = &dzxa07_VAL6, *ZXA07_V7 = &dzxa07_VAL7;
 
-u8 zxa07_inited, cmdindex;
-u16 period;
-
 u32 zxa07_lasttick = 0;
 extern zxa_07 device;
 int zxa_07::zxa07_set_cnt(int cnt)
 {
+    u8 cmdindex = 1;
     u8 buf[12];
     buf[0] = 0xaa;
     buf[1] = 0x55;
@@ -56,19 +54,20 @@ void zxa07_retrieve()
     *ZXA07_VAL7 = zxa07_sum[7];
 }
 
-
 extern "C" void zxa07_thread(const void *arg)
 {
-    zxa_07 *dev=(zxa_07 *)arg;
+    zxa_07 *dev = (zxa_07 *)arg;
     dev->threadloop();
 }
 void zxa_07::threadloop()
 {
     while (1)
     {
-        if(zxa07_reciver()<1)errCount++;
-        else{
-            errCount=0;
+        if (zxa07_reciver() < 1)
+            errCount++;
+        else
+        {
+            errCount = 0;
             count++;
         }
     }
@@ -98,7 +97,7 @@ int zxa_07::zxa07_reciver()
     len = read_cmp_context(1, buf, 20);
     if (len <= 0)
     {
-        core_debug("checsum 1 error:%d\n",len);
+        core_debug("checsum 1 error:%d\n", len);
         status = 102;
         return -1;
     }
@@ -130,7 +129,6 @@ int zxa_07::zxa07_reciver()
 void zxa_07::zxa07_init(HardwareSerial *pname)
 {
     int len, i;
-    zxa07_inited = 0;
     buf_data_init(&rx_buf, rx, 32);
     for (len = 0; len < 8; len++)
     {
