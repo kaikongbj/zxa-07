@@ -63,7 +63,7 @@ void zxa_07::threadloop()
 {
     while (1)
     {
-        if (zxa07_reciver() < 1)
+        if (zxa07_reciver() < 0)
             errCount++;
         else
         {
