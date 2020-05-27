@@ -2,9 +2,7 @@
 #include "core_debug.h"
 #include <STM32FreeRTOS.h>
 #include <stdio.h>
-#define u16 uint16_t
-#define u32 uint32_t
-#define u8 uint8_t
+
 
 u16 zxa07_buf[zxa07_nrs][8], zxa07_save_index;
 u32 Lzxa07_VAL0, Lzxa07_VAL1, Lzxa07_VAL2, Lzxa07_VAL3, Lzxa07_VAL4, Lzxa07_VAL5, Lzxa07_VAL6, Lzxa07_VAL7, zxa07_sum[8];
@@ -30,7 +28,7 @@ int zxa_07::zxa07_set_cnt(int cnt)
     buf[9] = 0;
     buf[10] = calc_xor(buf, 10);
     buf[11] = 0 - calc_checsum(buf, 11);
-    serial->write(buf, 12);
+    Serials[serialNo]->write(buf, 12);
     delay(20);
     return 0;
 }
@@ -140,9 +138,9 @@ void zxa_07::zxa07_init(HardwareSerial *pname)
 #ifdef TESTCASE
     zxa07.port = comm_port_win(portname);
 #else
-    serial = (HardwareSerial *)pname;
+    // serial = (HardwareSerial *)pname;
 #endif
-    serial->begin(9600);
+    Serials[serialNo]->begin(9600);
 #ifdef RT_THREAD
     rt_thread_t thread = rt_thread_create("zxa07", zxa07_thread, &zxa07, 2048, PRIO_THREAD_DEVICE, RT_TICK_PER_SECOND);
     rt_thread_startup(thread);
