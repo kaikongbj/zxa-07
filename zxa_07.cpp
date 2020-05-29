@@ -3,7 +3,6 @@
 #include <STM32FreeRTOS.h>
 #include <stdio.h>
 
-
 u16 zxa07_buf[zxa07_nrs][8], zxa07_save_index;
 u32 Lzxa07_VAL0, Lzxa07_VAL1, Lzxa07_VAL2, Lzxa07_VAL3, Lzxa07_VAL4, Lzxa07_VAL5, Lzxa07_VAL6, Lzxa07_VAL7, zxa07_sum[8];
 u32 *ZXA07_VAL0 = &Lzxa07_VAL0, *ZXA07_VAL1 = &Lzxa07_VAL1, *ZXA07_VAL2 = &Lzxa07_VAL2, *ZXA07_VAL3 = &Lzxa07_VAL3, *ZXA07_VAL4 = &Lzxa07_VAL4, *ZXA07_VAL5 = &Lzxa07_VAL5, *ZXA07_VAL6 = &Lzxa07_VAL6, *ZXA07_VAL7 = &Lzxa07_VAL7;
@@ -28,7 +27,7 @@ int zxa_07::zxa07_set_cnt(int cnt)
     buf[9] = 0;
     buf[10] = calc_xor(buf, 10);
     buf[11] = 0 - calc_checsum(buf, 11);
-    Serials[serialNo]->write(buf, 12);
+    Serials[serialNo-1]->write(buf, 12);
     delay(20);
     return 0;
 }
@@ -124,9 +123,10 @@ int zxa_07::zxa07_reciver()
     return 0;
 }
 
-void zxa_07::zxa07_init(HardwareSerial *pname)
+void zxa_07::init(int serialNo)
 {
     int len, i;
+    this->serialNo = serialNo;
     buf_data_init(&rx_buf, rx, 32);
     for (len = 0; len < 8; len++)
     {
@@ -140,7 +140,7 @@ void zxa_07::zxa07_init(HardwareSerial *pname)
 #else
     // serial = (HardwareSerial *)pname;
 #endif
-    Serials[serialNo]->begin(9600);
+    Serials[serialNo-1]->begin(9600);
 #ifdef RT_THREAD
     rt_thread_t thread = rt_thread_create("zxa07", zxa07_thread, &zxa07, 2048, PRIO_THREAD_DEVICE, RT_TICK_PER_SECOND);
     rt_thread_startup(thread);
