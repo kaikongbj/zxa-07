@@ -3,14 +3,6 @@
 #include <STM32FreeRTOS.h>
 #include <stdio.h>
 
-u16 zxa07_buf[zxa07_nrs][8], zxa07_save_index;
-u32 Lzxa07_VAL0, Lzxa07_VAL1, Lzxa07_VAL2, Lzxa07_VAL3, Lzxa07_VAL4, Lzxa07_VAL5, Lzxa07_VAL6, Lzxa07_VAL7, zxa07_sum[8];
-u32 *ZXA07_VAL0 = &Lzxa07_VAL0, *ZXA07_VAL1 = &Lzxa07_VAL1, *ZXA07_VAL2 = &Lzxa07_VAL2, *ZXA07_VAL3 = &Lzxa07_VAL3, *ZXA07_VAL4 = &Lzxa07_VAL4, *ZXA07_VAL5 = &Lzxa07_VAL5, *ZXA07_VAL6 = &Lzxa07_VAL6, *ZXA07_VAL7 = &Lzxa07_VAL7;
-u32 dzxa07_VAL0, dzxa07_VAL1, dzxa07_VAL2, dzxa07_VAL3, dzxa07_VAL4, dzxa07_VAL5, dzxa07_VAL6, dzxa07_VAL7, zxa_val[8];
-u32 *ZXA07_V0 = &dzxa07_VAL0, *ZXA07_V1 = &dzxa07_VAL1, *ZXA07_V2 = &dzxa07_VAL2, *ZXA07_V3 = &dzxa07_VAL3, *ZXA07_V4 = &dzxa07_VAL4, *ZXA07_V5 = &dzxa07_VAL5, *ZXA07_V6 = &dzxa07_VAL6, *ZXA07_V7 = &dzxa07_VAL7;
-
-u32 zxa07_lasttick = 0;
-extern zxa_07 device;
 int zxa_07::zxa07_set_cnt(int cnt)
 {
     u8 cmdindex = 1;
@@ -30,25 +22,6 @@ int zxa_07::zxa07_set_cnt(int cnt)
     Serials[serialNo-1]->write(buf, 12);
     delay(20);
     return 0;
-}
-void zxa07_retrieve()
-{
-    *ZXA07_V0 = zxa_val[0];
-    *ZXA07_V1 = zxa_val[1];
-    *ZXA07_V2 = zxa_val[2];
-    *ZXA07_V3 = zxa_val[3];
-    *ZXA07_V4 = zxa_val[4];
-    *ZXA07_V5 = zxa_val[5];
-    *ZXA07_V6 = zxa_val[6];
-    *ZXA07_V7 = zxa_val[7];
-    *ZXA07_VAL0 = zxa07_sum[0];
-    *ZXA07_VAL1 = zxa07_sum[1];
-    *ZXA07_VAL2 = zxa07_sum[2];
-    *ZXA07_VAL3 = zxa07_sum[3];
-    *ZXA07_VAL4 = zxa07_sum[4];
-    *ZXA07_VAL5 = zxa07_sum[5];
-    *ZXA07_VAL6 = zxa07_sum[6];
-    *ZXA07_VAL7 = zxa07_sum[7];
 }
 
 extern "C" void zxa07_thread(const void *arg)
@@ -146,7 +119,7 @@ void zxa_07::init(int serialNo)
     rt_thread_startup(thread);
 #else
     osThreadDef(zxa07, zxa07_thread, osPriorityNormal, 0, 256);
-    osThreadCreate(osThread(zxa07), &device);
+    osThreadCreate(osThread(zxa07), this);
 #endif
 }
 
