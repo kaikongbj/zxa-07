@@ -1,6 +1,6 @@
 
 #include <protocol.h>
-#define zxa07_nrs 600
+#define zxa07_nrs 0
 
 class zxa_07 : public protocol
 {

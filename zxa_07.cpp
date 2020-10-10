@@ -19,7 +19,7 @@ int zxa_07::zxa07_set_cnt(int cnt)
     buf[9] = 0;
     buf[10] = calc_xor(buf, 10);
     buf[11] = 0 - calc_checsum(buf, 11);
-    Serials[serialNo-1]->write(buf, 12);
+    Serials[serialNo - 1]->write(buf, 12);
     delay(20);
     return 0;
 }
@@ -84,9 +84,11 @@ int zxa_07::zxa07_reciver()
     {
         u16 val = rx_buf.buf[8 + len * 2] + rx_buf.buf[8 + len * 2 + 1] * 256;
         zxa_val[len] = val;
+#if zxa07_nrs > 0
         zxa07_sum[len] -= zxa07_buf[zxa07_save_index][len];
         zxa07_buf[zxa07_save_index][len] = val;
         zxa07_sum[len] += zxa07_buf[zxa07_save_index][len];
+#endif
     }
     zxa07_save_index++;
     if (zxa07_save_index >= period)
@@ -104,8 +106,10 @@ void zxa_07::init(int serialNo)
     for (len = 0; len < 8; len++)
     {
         zxa07_sum[len] = 0;
+#if zx07_nrs > 0
         for (i = 0; i < period; i++)
             zxa07_buf[i][len] = 0;
+#endif
     }
 
 #ifdef TESTCASE
@@ -113,7 +117,7 @@ void zxa_07::init(int serialNo)
 #else
     // serial = (HardwareSerial *)pname;
 #endif
-    Serials[serialNo-1]->begin(9600);
+    Serials[serialNo - 1]->begin(9600);
 #ifdef RT_THREAD
     rt_thread_t thread = rt_thread_create("zxa07", zxa07_thread, &zxa07, 2048, PRIO_THREAD_DEVICE, RT_TICK_PER_SECOND);
     rt_thread_startup(thread);
