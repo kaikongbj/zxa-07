@@ -40,6 +40,7 @@ void zxa_07::threadloop()
             errCount = 0;
             count++;
         }
+        core_debug("%d,count:%d\n",serialNo,count);
     }
 }
 
@@ -73,7 +74,7 @@ int zxa_07::zxa07_reciver()
     }
     buf[1] = calc_checsum(rx_buf.buf, 26);
     buf[0] = 256 - buf[1];
-    len = read_cmp_context(1, buf, 5);
+    len = read_cmp_context(1, buf, 20);
     if (len <= 0)
     {
         core_debug("checsum 2 error\n");
