@@ -19,7 +19,7 @@ int zxa_07::zxa07_set_cnt(int cnt)
     buf[9] = 0;
     buf[10] = calc_xor(buf, 10);
     buf[11] = 0 - calc_checsum(buf, 11);
-    Serials[serialNo - 1]->write(buf, 12);
+    kSerial::get_serial(serialNo )->write(buf, 12);
     delay(20);
     return 0;
 }
@@ -118,7 +118,7 @@ void zxa_07::init(int serialNo)
 #else
     // serial = (HardwareSerial *)pname;
 #endif
-    Serials[serialNo - 1]->begin(9600);
+    kSerial::get_serial(serialNo )->begin(9600);
 #ifdef RT_THREAD
     rt_thread_t thread = rt_thread_create("zxa07", zxa07_thread, &zxa07, 2048, PRIO_THREAD_DEVICE, RT_TICK_PER_SECOND);
     rt_thread_startup(thread);
