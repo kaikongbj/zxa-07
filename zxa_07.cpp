@@ -2,7 +2,7 @@
 #include "core_debug.h"
 #include <STM32FreeRTOS.h>
 #include <stdio.h>
-#include <.pio/libdeps/all/board/kSerial.h>
+#include <kSerial.h>
 
 int zxa_07::zxa07_set_cnt(int cnt)
 {
