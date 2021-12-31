@@ -1,8 +1,7 @@
 #include "zxa_07.h"
-#include "core_debug.h"
-#include <STM32FreeRTOS.h>
+//#include "core_debug.h"
 #include <stdio.h>
-#include <kSerial.h>
+#include <plc_rte_abi.h>
 
 int zxa_07::zxa07_set_cnt(int cnt)
 {
@@ -20,8 +19,8 @@ int zxa_07::zxa07_set_cnt(int cnt)
     buf[9] = 0;
     buf[10] = calc_xor(buf, 10);
     buf[11] = 0 - calc_checsum(buf, 11);
-    kSerial::get_serial(serialNo )->write(buf, 12);
-    delay(20);
+    plc_rte->SerialWrite(serialNo ,buf, 12);
+    plc_rte->delay(20);
     return 0;
 }
 
@@ -41,7 +40,7 @@ void zxa_07::threadloop()
             errCount = 0;
             count++;
         }
-        core_debug("%d,count:%d\n",serialNo,count);
+//        core_debug("%d,count:%d\n",serialNo,count);
     }
 }
 
@@ -54,14 +53,14 @@ int zxa_07::zxa07_reciver()
     int len = read_head(2, buf, 120000);
     if (len <= 0)
     {
-        core_debug("no data\n");
+//        core_debug("no data\n");
         status = 100;
         return -1;
     }
     len = read_context(23, 0, 500);
     if (len != 23)
     {
-        core_debug("data len %d\n", len);
+//        core_debug("data len %d\n", len);
         status = 101;
         return -2;
     }
@@ -69,7 +68,7 @@ int zxa_07::zxa07_reciver()
     len = read_cmp_context(1, buf, 20);
     if (len <= 0)
     {
-        core_debug("checsum 1 error:%d\n", len);
+//        core_debug("checsum 1 error:%d\n", len);
         status = 102;
         return -1;
     }
@@ -78,7 +77,7 @@ int zxa_07::zxa07_reciver()
     len = read_cmp_context(1, buf, 20);
     if (len <= 0)
     {
-        core_debug("checsum 2 error\n");
+//        core_debug("checsum 2 error\n");
         status = 103;
         return -1;
     }
@@ -119,13 +118,12 @@ void zxa_07::init(int serialNo)
 #else
     // serial = (HardwareSerial *)pname;
 #endif
-    kSerial::get_serial(serialNo )->begin(9600);
+plc_rte->SerialBegin(serialNo, 9600);
 #ifdef RT_THREAD
     rt_thread_t thread = rt_thread_create("zxa07", zxa07_thread, &zxa07, 2048, PRIO_THREAD_DEVICE, RT_TICK_PER_SECOND);
     rt_thread_startup(thread);
 #else
-    osThreadDef(zxa07, zxa07_thread, osPriorityNormal, 0, 256);
-    osThreadCreate(osThread(zxa07), this);
+    plc_rte->create_thread("zxa07", 256, 0, (void *) &zxa07_thread, this);
 #endif
 }
 
