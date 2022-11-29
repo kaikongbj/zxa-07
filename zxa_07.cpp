@@ -1,7 +1,7 @@
 #include "zxa_07.h"
 //#include "core_debug.h"
 #include <stdio.h>
-#include <plc_rte_abi.h>
+#include <rte_abi.h>
 
 int zxa_07::zxa07_set_cnt(int cnt)
 {
